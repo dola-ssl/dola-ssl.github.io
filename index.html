@@ -678,36 +678,36 @@
             train a latent policy on the UR5e Stack videos and decode its predictions using a linear head fit on UR5e
             Square demonstrations, evaluating on Stack over 100 closed-loop rollouts without any UR5e Stack action
             labels. Panda demonstrations improve transfer from Square to Stack on the UR5e, raising success from 50%
-            to 72%, while DreamDojo achieves 64% under the same co-training setup.
+            to 72% for <span class="dola-name">DOLA</span>, while DreamDojo improves from 31% to 64% under the same
+            co-training setup.
           </p>
           <figure class="results-figure">
             <div class="results-table-scroll" role="region" aria-label="Table 5: Cross-embodiment closed-loop success on UR5e Stack" tabindex="0">
               <table class="results-table results-table-narrow" aria-describedby="table-5-caption">
                 <thead>
                   <tr>
-                    <th scope="col">Method and Training Data</th>
-                    <th scope="col">Success Rate <span class="metric-arrow">(↑)</span></th>
+                    <th scope="col" class="th-bottom">Method</th>
+                    <th scope="col">Single-embodiment <span class="metric-arrow">(↑)</span><span class="th-subtitle">UR5e only</span></th>
+                    <th scope="col">Co-training <span class="metric-arrow">(↑)</span><span class="th-subtitle">UR5e + Panda</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <th scope="row"><span class="dola-name">DOLA</span>, UR5e only</th>
-                    <td>0.50</td>
-                  </tr>
                   <tr class="results-table-highlight">
-                    <th scope="row"><span class="dola-name">DOLA</span>, UR5e + Panda</th>
+                    <th scope="row"><span class="dola-name">DOLA</span></th>
+                    <td><strong>0.50</strong></td>
                     <td><strong>0.72</strong></td>
                   </tr>
                   <tr>
-                    <th scope="row">DreamDojo, UR5e + Panda</th>
+                    <th scope="row">DreamDojo</th>
+                    <td>0.31</td>
                     <td>0.64</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <figcaption class="caption" id="table-5-caption"><strong>Table 5.</strong> Closed-loop success on UR5e
-              Stack over 100 rollouts. All setups use a linear decoder fit on UR5e Square demonstrations, without UR5e
-              Stack action labels.</figcaption>
+            <figcaption class="caption" id="table-5-caption"><strong>Table 5.</strong> Closed-loop success rates on
+              UR5e Stack over 100 rollouts under single-embodiment training and cross-embodiment co-training. All setups
+              use a linear decoder fit on UR5e Square demonstrations, without UR5e Stack action labels.</figcaption>
           </figure>
 
           <h3 class="subsection-heading">Latent Semantic Analysis</h3>
