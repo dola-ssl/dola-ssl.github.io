@@ -3,909 +3,797 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta property="og:title" content="DOLA: Latent Action Representation Learning from Delta Observations" />
   <meta property="og:description"
     content="DOLA learns latent action representations from changes in visual embeddings, enabling latent policies, cross-embodiment transfer, and video-plan execution." />
   <title>DOLA: Latent Action Representation Learning from Delta Observations</title>
 
-  <!-- Lato font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap"
-    rel="stylesheet" />
+  <!-- Bulma CSS (matches Patch Policy template) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css" />
 
-  <!-- Bootstrap 5 layout -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" />
+  <!-- Roboto Slab font (matches Patch Policy template) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
 
   <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
 
   <!-- Site styles -->
-  <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="./figures.css" />
+  <link rel="stylesheet" href="./style.css?v=15" />
+  <link rel="stylesheet" href="./figures.css?v=15" />
 </head>
 
 <body>
 
-  <!-- ══════════ NAVIGATION ══════════ -->
-  <nav class="site-nav" aria-label="Section navigation">
-    <div class="site-nav-inner">
-      <a class="site-nav-brand" href="#top">DOLA</a>
-      <div class="site-nav-links">
-        <a href="#abstract">Abstract</a>
-        <a href="#method">Method</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#real-world">Real-World</a>
-        <a href="#cross-embodiment">Cross-Embodiment</a>
+  <!-- ===================== FLOATING VERTICAL DOT NAV ===================== -->
+  <nav id="vertical-nav" aria-label="Quick section navigation">
+    <a href="#intro" class="nav-dot active" data-target="intro"><span class="nav-label">Intro</span></a>
+    <a href="#method" class="nav-dot" data-target="method"><span class="nav-label">Method</span></a>
+    <a href="#benchmarks" class="nav-dot" data-target="benchmarks"><span class="nav-label">Sim Envs</span></a>
+    <a href="#real-robot" class="nav-dot" data-target="real-robot"><span class="nav-label">Real Robot</span></a>
+    <a href="#cross-embodiment" class="nav-dot" data-target="cross-embodiment"><span class="nav-label">Cross-Embodiment</span></a>
+  </nav>
+
+  <!-- ===================== STICKY TOP NAVBAR ===================== -->
+  <nav class="navbar" role="navigation" aria-label="main navigation" id="nav">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item nav-link is-size-3 nav-brand-dola" href="#intro">
+          <span>DOLA</span>
+        </a>
+        <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navMenu">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div id="navMenu" class="navbar-menu">
+        <div class="navbar-start">
+          <a class="navbar-item link is-info nav-link" href="#method"><span>Method</span></a>
+          <a class="navbar-item link is-info nav-link" href="#benchmarks"><span>Sim Envs</span></a>
+          <a class="navbar-item link is-info nav-link" href="#real-robot"><span>Real Robot</span></a>
+          <a class="navbar-item link is-info nav-link" href="#cross-embodiment"><span>Cross-Embodiment</span></a>
+        </div>
       </div>
     </div>
   </nav>
 
-  <main id="top" class="jumbotron">
-    <div class="container">
-
-      <!-- ══════════ HERO ══════════ -->
-      <header class="hero-header">
-        <div class="venue-badge">ICLR 2027 &nbsp;·&nbsp; Submission</div>
-        <h1>
-          <span class="dola-name">DOLA</span>: Latent Action Representation Learning<br>
-          from Delta Observations
-        </h1>
-        <p class="authors-line">Anonymous Authors &nbsp;·&nbsp; Paper under double-blind review</p>
-      </header>
-
-      <!-- Overview -->
-      <figure class="dola-figure">
-        <a href="./static/images/overview.pdf" target="_blank" rel="noopener"
-          aria-label="Open DOLA overview: action representation learning, latent policies, policy performance, and applications at full resolution (new tab)">
-          <img class="center img full-width" src="./static/images/overview.png" width="2600" height="1463"
-            loading="eager" decoding="async"
-            alt="DOLA overview: action representation learning, latent policies, policy performance, and applications" />
-        </a>
-        <figcaption class="caption"><strong>Figure 1.</strong> <span class="dola-name">DOLA</span> learns latent actions
-          from visual change, supports latent-space policies, and enables video-plan execution and cross-embodiment
-          transfer.</figcaption>
-      </figure>
-
-      <!-- ══════════ ABSTRACT ══════════ -->
-      <section id="abstract" class="page-section" aria-labelledby="abstract-heading">
-        <div class="center">
-          <h2 class="section-heading" id="abstract-heading">Abstract</h2>
-        </div>
-        <div class="abstract-card">
-          <p>
-            Latent action models aim to learn action representations from video, enabling visuomotor
-            learning beyond action-labeled demonstrations. Since actions cause state changes, their
-            representations should reflect the visual changes they produce. We present
-            <span class="dola-name">DOLA</span> (Delta-Observation Latent Actions), which builds this
-            prior into a jointly learned visual encoder and inverse dynamics model: latent actions are
-            constructed from differences between consecutive observation embeddings, with autoregressive
-            forward prediction and action grounding shaping the representation. We evaluate latent
-            action models as action representation learners using two standard measures: linear probing
-            of frozen representations and downstream task performance of policies trained in latent
-            action space. On simulated benchmarks, <span class="dola-name">DOLA</span>
-            achieves the lowest linear probe error on three manipulation benchmarks, and strong downstream
-            policy performance across all four environments, using
-            less than 7% of the parameters of the strongest baseline. Trained on unpaired demonstrations
-            from two robot embodiments, <span class="dola-name">DOLA</span> learns shared action
-            structure that supports cross-embodiment open-loop trajectory transfer. On a real Franka arm,
-            a single model trained on random task-agnostic calibration data enables zero-shot execution
-            of generated video plans across diverse manipulation tasks, including language-conditioned
-            object pickup in clutter.
-          </p>
-        </div>
-      </section>
-
-      <div class="line"></div>
-
-      <!-- ══════════ METHOD ══════════ -->
-      <section id="method" class="page-section" aria-labelledby="method-heading">
-        <div class="center">
-          <h2 class="section-heading" id="method-heading">Method</h2>
-        </div>
-        <p>
-          <span class="dola-name">DOLA</span> builds on a simple principle: an action representation
-          should capture the visual change an action produces. A jointly learned visual encoder
-          maps each observation to an embedding, \(s_t = f(o_t)\). We form consecutive embedding
-          differences, \(\Delta s_t = s_{t+1} - s_t\), and pass a window of these differences to a
-          bidirectional transformer inverse dynamics model:
-          \(z_{t:t+h-1} = q(\Delta s_{t:t+h-1})\).
-          This constrains the latent actions to depend on visual change while allowing the model
-          to use temporal context across the window. At inference, predictions from overlapping
-          windows are averaged for each time step.
-        </p>
-
-        <p>
-          A causal transformer forward dynamics model starts from the first embedding and uses
-          the latent action sequence to predict the next \(h\) embeddings autoregressively.
-          Training minimizes the mean squared error between predicted embeddings and encoder
-          targets with stopped gradients. This multi-step prediction objective provides temporal
-          supervision in embedding space; covariance regularization is applied to the encoder
-          features. We use a prediction horizon of \(h = 8\) by default.
-        </p>
-
-        <p>
-          Visual change can also reflect object dynamics, camera motion, or other agents, so
-          observation-only training does not guarantee alignment with the agent's actions.
-          When ground-truth action labels are available, a linear action head maps latent actions
-          to executable actions and provides an additional mean squared error loss. All four
-          components are trained jointly with
-          \(\mathcal{L} = \mathcal{L}_{\mathrm{dyn}} + \mathcal{L}_{\mathrm{act}} +
-          \lambda_{\mathrm{cov}}\mathcal{L}_{\mathrm{cov}}\),
-          where \(\lambda_{\mathrm{cov}} = 0.01\) and the action loss is zero when labels are unavailable.
-        </p>
-
-        <figure class="dola-figure">
-          <a href="./static/images/method.pdf" target="_blank" rel="noopener"
-            aria-label="Open DOLA architecture with a delta-conditioned bidirectional inverse dynamics model and an autoregressive causal forward dynamics model at full resolution (new tab)">
-            <img class="center img full-width" src="./static/images/method.png" width="2600" height="1427"
-              loading="lazy" decoding="async"
-              alt="DOLA architecture with a delta-conditioned bidirectional inverse dynamics model and an autoregressive causal forward dynamics model" />
-          </a>
-          <figcaption class="caption"><strong>Figure 2.</strong> <span class="dola-name">DOLA</span> architecture: a
-            visual encoder, delta-conditioned bidirectional IDM, causal transformer FDM, and linear action head trained
-            jointly with forward dynamics, action prediction, and covariance regularization losses.</figcaption>
-        </figure>
-      </section>
-
-      <div class="line"></div>
-
-      <!-- ══════════ SIMULATED BENCHMARK RESULTS ══════════ -->
-      <section id="benchmarks" class="page-section" aria-labelledby="benchmark-results-heading">
-        <div class="center">
-          <h2 class="section-heading" id="benchmark-results-heading">Simulated Benchmark Results</h2>
-        </div>
-        <p>
-          We evaluate the learned representations with linear probes and downstream latent policies.
-          Lower linear-probe mean squared error (MSE) and higher policy scores indicate better performance.
-        </p>
-
-        <h3 class="subsection-heading">Action Grounding on Push-T</h3>
-        <p>
-          Across all baselines, action grounding matters for learning a decodable latent action representation.
-        </p>
-        <figure class="results-figure">
-          <div class="results-table-scroll" role="region" aria-label="Table 1: Push-T linear probe results" tabindex="0">
-            <table class="results-table results-table-narrow" aria-describedby="table-1-caption">
-              <thead>
-                <tr>
-                  <th scope="col">Method</th>
-                  <th scope="col">0% labels <span class="metric-arrow">(↓)</span></th>
-                  <th scope="col">5% labels <span class="metric-arrow">(↓)</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="results-table-ref">
-                  <th scope="row">Mean baseline</th>
-                  <td>1.10</td>
-                  <td>1.10</td>
-                </tr>
-                <tr>
-                  <th scope="row">Linear LAM</th>
-                  <td>0.86 ± 0.01</td>
-                  <td>0.70 ± 0.10</td>
-                </tr>
-                <tr class="results-table-divider">
-                  <th scope="row">LAPA</th>
-                  <td>1.03 ± 0.01</td>
-                  <td>1.11 ± 0.01</td>
-                </tr>
-                <tr>
-                  <th scope="row">AdaWorld</th>
-                  <td>0.74 ± 0.02</td>
-                  <td>0.35 ± 0.17</td>
-                </tr>
-                <tr>
-                  <th scope="row">DreamDojo</th>
-                  <td>0.86 ± 0.01</td>
-                  <td>0.05 ± 0.01</td>
-                </tr>
-                <tr>
-                  <th scope="row">CoMo</th>
-                  <td>0.73</td>
-                  <td>0.50</td>
-                </tr>
-                <tr>
-                  <th scope="row">DiLA</th>
-                  <td>0.80</td>
-                  <td>0.04</td>
-                </tr>
-                <tr>
-                  <th scope="row">Moto</th>
-                  <td>1.11</td>
-                  <td>0.65</td>
-                </tr>
-                <tr>
-                  <th scope="row">villa-X</th>
-                  <td>0.93</td>
-                  <td>0.09</td>
-                </tr>
-                <tr class="results-table-divider results-table-highlight">
-                  <th scope="row"><span class="dola-name">DOLA</span> (Ours)</th>
-                  <td>0.84 ± 0.05</td>
-                  <td><strong>0.01 ± 0.01</strong></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <figcaption class="caption" id="table-1-caption"><strong>Table 1.</strong> Linear probe MSE (↓) on
-            Push-T with 0% and 5% ground-truth action supervision.</figcaption>
-        </figure>
-
-        <h3 class="subsection-heading">Linear Probe Results</h3>
-        <figure class="results-figure">
-          <div class="results-table-scroll" role="region" aria-label="Table 2: Held-out linear probe results" tabindex="0">
-            <table class="results-table" aria-describedby="table-2-caption">
-              <thead>
-                <tr>
-                  <th scope="col">Method</th>
-                  <th scope="col">Push-T <span class="metric-arrow">(↓)</span></th>
-                  <th scope="col">LIBERO 90/10 <span class="metric-arrow">(↓)</span></th>
-                  <th scope="col">MimicGen Stack <span class="metric-arrow">(↓)</span></th>
-                  <th scope="col">VizDoom <span class="metric-arrow">(↓)</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="results-table-ref">
-                  <th scope="row">Mean baseline</th>
-                  <td>1.10</td>
-                  <td>0.91</td>
-                  <td>1.21</td>
-                  <td>0.99</td>
-                </tr>
-                <tr>
-                  <th scope="row">Linear LAM</th>
-                  <td>0.70 ± 0.10</td>
-                  <td>0.56 ± 0.04</td>
-                  <td>0.53 ± 0.01</td>
-                  <td>0.57 ± 0.01</td>
-                </tr>
-                <tr class="results-table-divider">
-                  <th scope="row">LAPA</th>
-                  <td>1.11 ± 0.01</td>
-                  <td>0.74 ± 0.12</td>
-                  <td>0.74 ± 0.05</td>
-                  <td>0.63 ± 0.03</td>
-                </tr>
-                <tr>
-                  <th scope="row">AdaWorld</th>
-                  <td>0.35 ± 0.17</td>
-                  <td>0.14 ± 0.01</td>
-                  <td>0.67 ± 0.04</td>
-                  <td>0.62 ± 0.03</td>
-                </tr>
-                <tr>
-                  <th scope="row">DreamDojo</th>
-                  <td>0.05 ± 0.01</td>
-                  <td>0.13 ± 0.01</td>
-                  <td>0.24 ± 0.01</td>
-                  <td>0.42 ± 0.01</td>
-                </tr>
-                <tr class="results-table-divider">
-                  <th scope="row">CoMo</th>
-                  <td>0.50</td>
-                  <td>0.49</td>
-                  <td>0.28</td>
-                  <td>0.38</td>
-                </tr>
-                <tr>
-                  <th scope="row">DiLA</th>
-                  <td>0.04</td>
-                  <td>0.19</td>
-                  <td>0.22</td>
-                  <td><strong>0.31</strong></td>
-                </tr>
-                <tr>
-                  <th scope="row">Moto</th>
-                  <td>0.65</td>
-                  <td>0.59</td>
-                  <td>0.60</td>
-                  <td>0.47</td>
-                </tr>
-                <tr>
-                  <th scope="row">villa-X</th>
-                  <td>0.09</td>
-                  <td>0.18</td>
-                  <td>0.35</td>
-                  <td>0.44</td>
-                </tr>
-                <tr class="results-table-divider results-table-highlight">
-                  <th scope="row"><span class="dola-name">DOLA</span> (Ours)</th>
-                  <td><strong>0.01 ± 0.01</strong></td>
-                  <td><strong>0.10 ± 0.01</strong></td>
-                  <td><strong>0.17 ± 0.01</strong></td>
-                  <td>0.39 ± 0.01</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <figcaption class="caption" id="table-2-caption"><strong>Table 2.</strong> Linear probe MSE (↓) on
-            held-out trajectories.</figcaption>
-        </figure>
-
-        <h3 class="subsection-heading">Policy Rollout Results</h3>
-        <figure class="results-figure">
-          <div class="results-table-scroll" role="region" aria-label="Table 3: Latent policy performance" tabindex="0">
-            <table class="results-table" aria-describedby="table-3-caption">
-              <thead>
-                <tr>
-                  <th scope="col">Method</th>
-                  <th scope="col">Push-T <span class="metric-arrow">(↑)</span></th>
-                  <th scope="col">LIBERO 90/10 <span class="metric-arrow">(↑)</span></th>
-                  <th scope="col">MimicGen Stack <span class="metric-arrow">(↑)</span></th>
-                  <th scope="col">VizDoom <span class="metric-arrow">(↑)</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="results-table-ref">
-                  <th scope="row">Oracle</th>
-                  <td>0.64 ± 0.01</td>
-                  <td>0.90 ± 0.01</td>
-                  <td>0.92 ± 0.02</td>
-                  <td>1.00 ± 0.01</td>
-                </tr>
-                <tr class="results-table-divider">
-                  <th scope="row">Linear LAM</th>
-                  <td>0.09 ± 0.01</td>
-                  <td>0.26 ± 0.06</td>
-                  <td>0.22 ± 0.02</td>
-                  <td>0.99 ± 0.01</td>
-                </tr>
-                <tr>
-                  <th scope="row">LAPA</th>
-                  <td>0.07 ± 0.01</td>
-                  <td>0.04 ± 0.04</td>
-                  <td>0.09 ± 0.01</td>
-                  <td>0.88 ± 0.09</td>
-                </tr>
-                <tr>
-                  <th scope="row">AdaWorld</th>
-                  <td>0.17 ± 0.06</td>
-                  <td>0.62 ± 0.05</td>
-                  <td>0.02 ± 0.01</td>
-                  <td>0.41 ± 0.10</td>
-                </tr>
-                <tr>
-                  <th scope="row">DreamDojo</th>
-                  <td><strong>0.57 ± 0.02</strong></td>
-                  <td>0.71 ± 0.01</td>
-                  <td>0.82 ± 0.04</td>
-                  <td>0.96 ± 0.01</td>
-                </tr>
-                <tr>
-                  <th scope="row">CoMo</th>
-                  <td>0.17</td>
-                  <td>0.23</td>
-                  <td>0.74</td>
-                  <td><strong>1.00</strong></td>
-                </tr>
-                <tr>
-                  <th scope="row">DiLA</th>
-                  <td>0.45</td>
-                  <td>0.61</td>
-                  <td>0.75</td>
-                  <td>0.96</td>
-                </tr>
-                <tr>
-                  <th scope="row">Moto</th>
-                  <td>0.11</td>
-                  <td>0.22</td>
-                  <td>0.07</td>
-                  <td>0.99</td>
-                </tr>
-                <tr>
-                  <th scope="row">villa-X</th>
-                  <td>0.51</td>
-                  <td>0.70</td>
-                  <td>0.55</td>
-                  <td>0.98</td>
-                </tr>
-                <tr class="results-table-divider results-table-highlight">
-                  <th scope="row"><span class="dola-name">DOLA</span> (Ours)</th>
-                  <td><strong>0.56 ± 0.02</strong></td>
-                  <td><strong>0.84 ± 0.01</strong></td>
-                  <td><strong>0.90 ± 0.01</strong></td>
-                  <td>0.98 ± 0.02</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <figcaption class="caption" id="table-3-caption"><strong>Table 3.</strong> Latent policy performance (↑)
-            across environments with DynaMo features.</figcaption>
-        </figure>
-      </section>
-
-      <div class="line"></div>
-
-    </div><!-- /container -->
-
-    <div class="body-content">
-
-      <!-- ══════════ REAL-WORLD ROBOT ROLLOUTS ══════════ -->
+  <!-- ===================== HERO / TITLE / OVERVIEW / ABSTRACT ===================== -->
+  <div class="hero" id="intro">
+    <div class="hero-body block">
       <div class="container">
-        <section id="real-world" class="page-section" aria-labelledby="real-world-heading">
-          <div class="center">
-            <h2 class="section-heading" id="real-world-heading">Real-World Robot Rollouts</h2>
-          </div>
 
-          <p>
-            We evaluate <span class="dola-name">DOLA</span> on zero-shot execution of generated video plans
-            using a real Franka arm. Given an initial scene image and a text description of the desired task,
-            an off-the-shelf video generator produces a visual motion plan, which is then executed open-loop
-            using <span class="dola-name">DOLA</span> as the inverse dynamics model.
+        <div class="block has-text-centered">
+          <h1 class="hero-text">
+            <strong style="font-weight: 700; color: var(--accent);">DOLA</strong>: Latent Action Representation
+            Learning from Delta Observations
+          </h1>
+          <p class="mt-4">
+            <span class="button is-medium hero-btn" aria-disabled="true" title="Coming soon">PDF</span>
+            <span class="button is-medium hero-btn" aria-disabled="true" title="Coming soon">arXiv</span>
+            <span class="button is-medium hero-btn" aria-disabled="true" title="Coming soon">Code</span>
           </p>
-
-          <p>
-            The robot is trained using 15 hours of task-agnostic calibration data consisting of random end-effector
-            motions with background augmentation, without any demonstrations of the downstream tasks or target
-            objects. Despite never observing the target objects during training, the robot successfully executes the
-            generated plans in a zero-shot setting.
+          <p class="hero-btn-note">arXiv, PDF, and code coming soon.</p>
+          <p class="is-size-6 mt-3" style="color: var(--ink-muted);">
+            Anonymous Authors &nbsp;·&nbsp; Paper under double-blind review
           </p>
+        </div>
 
-          <!-- Calibration data -->
-          <div class="calibration-card">
-            <h4>Task-Agnostic Calibration Data</h4>
-            <div class="calibration-layout">
+        <!-- Abstract (Patch Policy two-paragraph style) -->
+        <div class="container block columns mt-5">
+          <div class="column">
+            <div class="is-size-5 block" id="abstract">
+              <h2 class="title is-4" style="color: var(--accent-dark);">Abstract</h2>
               <p>
-                <span class="dola-name">DOLA</span> is trained using only random end-effector motions collected
-                in an empty workspace, without any task demonstrations, object interactions, or language supervision.
-                These trajectories are used solely to learn the inverse dynamics mapping from visual change to
-                executable robot actions.
+                Videos provide an abundant source of behavioral information, yet leveraging them for robot learning
+                remains challenging due to the absence of action labels. Existing latent action models typically rely
+                on a reconstruction bottleneck to implicitly discover action structure. We start from a simple
+                principle: <strong>actions should be represented by the visual changes they produce.</strong> We
+                introduce <strong class="dola-name">DOLA (Delta-Observation Latent Actions)</strong>, a lightweight
+                latent action model that builds this prior directly into its architecture. <span class="dola-name">DOLA</span>
+                constructs latent actions from differences between consecutive observation embeddings, jointly learning
+                visual and action representations through autoregressive forward prediction and action grounding.
               </p>
-              <figure class="calibration-preview">
-                <video muted autoplay loop playsinline>
-                  <source src="./static/videos/calibration-franka.mp4" type="video/mp4" />
-                  <source src="https://dola-anon.github.io/static/videos/calibration-franka.mp4" type="video/mp4" />
-                </video>
-                <figcaption class="caption">Random end-effector motions.</figcaption>
-              </figure>
+              <br />
+              <p>
+                <strong class="dola-name">DOLA</strong> learns compact, transferable, and effective action
+                representations. Across four simulated environments, our method achieves the strongest average
+                downstream policy performance and the lowest linear probe error on three benchmarks, while using less
+                than 7% of the parameters of DreamDojo (47M vs. 710M). Furthermore, <span class="dola-name">DOLA</span>
+                learns a shared latent action space from unpaired demonstrations across robot embodiments, enabling
+                cross-embodiment trajectory transfer and policy learning. On a real Franka robot,
+                <span class="dola-name">DOLA</span> executes generated video plans without task-specific demonstrations
+                or fine-tuning, achieving 84% success on a pushing benchmark with automatically screened video plans
+                and demonstrating zero-shot execution across diverse manipulation tasks. We believe
+                <strong class="dola-name">DOLA</strong> provides a simple and effective framework for learning action
+                representations from video, enabling downstream policy learning, cross-embodiment transfer, and
+                zero-shot execution of generated video plans.
+              </p>
             </div>
           </div>
+        </div>
 
-          <!-- Four plan/execution videos in two cards -->
-          <div class="robot-video-row">
-            <section class="robot-video-task">
-              <h4 class="center">Cup Stacking</h4>
-              <div class="tworow">
-                <div>
-                  <p class="tworow-label">AI Generated Video Plan</p>
-                  <video muted autoplay loop playsinline>
-                    <source src="./static/videos/cup_stacking_gen.mp4" type="video/mp4" />
-                    <source src="https://dola-anon.github.io/static/videos/cup_stacking_gen.mp4" type="video/mp4" />
-                  </video>
-                </div>
-                <div>
-                  <p class="tworow-label execution">Robot Execution</p>
-                  <video muted autoplay loop playsinline>
-                    <source src="./static/videos/cup_stacking_real.mp4" type="video/mp4" />
-                    <source src="https://dola-anon.github.io/static/videos/cup_stacking_real.mp4" type="video/mp4" />
-                  </video>
-                </div>
-              </div>
-            </section>
-            <section class="robot-video-task">
-              <h4 class="center">Ball Kicking</h4>
-              <div class="tworow">
-                <div>
-                  <p class="tworow-label">AI Generated Video Plan</p>
-                  <video muted autoplay loop playsinline>
-                    <source src="./static/videos/ball_kicking_gen.mp4" type="video/mp4" />
-                    <source src="https://dola-anon.github.io/static/videos/ball_kicking_gen.mp4" type="video/mp4" />
-                  </video>
-                </div>
-                <div>
-                  <p class="tworow-label execution">Robot Execution</p>
-                  <video muted autoplay loop playsinline>
-                    <source src="./static/videos/ball_kicking_real.mp4" type="video/mp4" />
-                    <source src="https://dola-anon.github.io/static/videos/ball_kicking_real.mp4" type="video/mp4" />
-                  </video>
-                </div>
-              </div>
-            </section>
-          </div>
+      </div>
+    </div>
+  </div>
 
-          <!-- Generated video plans and real-world execution -->
-          <figure class="dola-figure">
-            <a href="./static/images/video_planning_combined.png" target="_blank" rel="noopener"
-              aria-label="Open generated video plans and Franka executions for cup stacking, button pressing, ball kicking, whiteboard wiping, object pickup in clutter, an oven sequence, and failure cases at full resolution (new tab)">
-              <img class="center img full-width" src="./static/images/video_planning_combined.png"
-                width="2048" height="1125" loading="lazy" decoding="async"
-                alt="Generated video plans and Franka executions for cup stacking, button pressing, ball kicking, whiteboard wiping, object pickup in clutter, an oven sequence, and failure cases" />
-            </a>
-            <figcaption class="caption"><strong>Figure 3.</strong> Generated video plans and real-world executions
-              across diverse tasks: (a) cup stacking, button pressing, ball kicking, and whiteboard wiping; (b) object
-              pickup in clutter; (c) a multi-stage oven sequence; and (d) failures from unrealistic generated motion
-              and inverse dynamics error.</figcaption>
-          </figure>
+  <hr class="divider" />
 
-          <!-- Quantitative video-plan execution -->
-          <h3 class="subsection-heading">
-            Quantitative Video-Plan Execution
-            <span class="subsection-tag">Open-loop</span>
-          </h3>
-          <p>
-            To evaluate execution quantitatively, we test <span class="dola-name">DOLA</span> on a real-world push
-            task across five objects (bowl, box, teddy bear, glass-jar candle, and cap) at five random initial
-            positions each (25 episodes total) using side and top-down cameras. We train
-            <span class="dola-name">DOLA</span> on 699 two-camera random-motion calibration episodes with background
-            augmentation. To remove manual screening, Claude Opus 5.5 automates the planning loop via the Seedance 2.5
-            API, iteratively prompting and checking generated side-by-side videos for plausible motion, cross-view
-            consistency, and fingertip contact (327 calls total to accept 25 plans).
-            <span class="dola-name">DOLA</span> decodes each accepted plan into open-loop end-effector actions,
-            achieving an 84% (21/25) overall success rate.
-          </p>
-          <figure class="results-figure">
-            <div class="results-table-scroll" role="region" aria-label="Table 4: Real-robot video-plan execution success rate" tabindex="0">
-              <table class="results-table results-table-compact" aria-describedby="table-4-caption">
-                <thead>
-                  <tr>
-                    <th scope="col">Object</th>
-                    <th scope="col">Videos generated</th>
-                    <th scope="col">Successes</th>
-                    <th scope="col">Success rate <span class="metric-arrow">(↑)</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Green Bowl</th>
-                    <td>39</td>
-                    <td>4/5</td>
-                    <td>80%</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">White Box</th>
-                    <td>67</td>
-                    <td>5/5</td>
-                    <td>100%</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Teddy bear</th>
-                    <td>56</td>
-                    <td>5/5</td>
-                    <td>100%</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Glass-jar candle</th>
-                    <td>132</td>
-                    <td>4/5</td>
-                    <td>80%</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Black Cap</th>
-                    <td>33</td>
-                    <td>3/5</td>
-                    <td>60%</td>
-                  </tr>
-                  <tr class="results-table-divider results-table-highlight">
-                    <th scope="row">Total</th>
-                    <td>327</td>
-                    <td>21/25</td>
-                    <td><strong>84%</strong></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <figcaption class="caption" id="table-4-caption"><strong>Table 4.</strong> Real-robot video-plan execution
-              on the Franka Panda. Five plans are accepted and executed open loop per object, each at a different
-              initial position.</figcaption>
-          </figure>
-        </section>
+  <!-- ===================== METHOD ===================== -->
+  <section class="section" id="method" aria-labelledby="method-heading">
+    <div class="container">
+      <h2 class="hero-subtitle" id="method-heading">Method</h2>
+      <div class="content is-size-5 block">
+        <p>
+          <strong class="dola-name">DOLA</strong> builds on a simple idea: actions can be inferred from the visual
+          changes they produce. Rather than relying on a reconstruction bottleneck to implicitly learn action
+          representations, <span class="dola-name">DOLA</span> explicitly constructs latent actions from differences
+          between consecutive observation embeddings. We jointly train a visual encoder, a bidirectional inverse
+          dynamics model that maps these differences to latent actions, and a causal forward dynamics model that
+          autoregressively predicts future observation embeddings. By combining self-supervised forward prediction
+          with action grounding on only 5% of the demonstrations, <span class="dola-name">DOLA</span> learns latent
+          action representations that capture meaningful visual changes while remaining grounded in the robot's action
+          space.
+        </p>
       </div>
 
-      <!-- ══════════ CROSS-EMBODIMENT ══════════ -->
-      <div class="container">
-        <div class="line"></div>
+      <figure class="dola-figure">
+        <a href="./static/images/method.pdf" target="_blank" rel="noopener"
+          aria-label="Open DOLA architecture with a delta-conditioned bidirectional inverse dynamics model and an autoregressive causal forward dynamics model at full resolution (new tab)">
+          <img src="./static/images/method.png" width="2600" height="1427" loading="lazy" decoding="async"
+            alt="DOLA architecture with a delta-conditioned bidirectional inverse dynamics model and an autoregressive causal forward dynamics model" />
+        </a>
+        <figcaption class="media-caption">
+          <strong>Figure 1.</strong> <span class="dola-name">DOLA</span> architecture: a visual encoder,
+          delta-conditioned bidirectional IDM, causal transformer FDM, and linear action head trained jointly with
+          forward dynamics, action prediction, and covariance regularization losses.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 
-        <section id="cross-embodiment" class="page-section" aria-labelledby="cross-embodiment-heading">
-          <div class="center">
-            <h2 class="section-heading" id="cross-embodiment-heading">Cross-Embodiment Transfer</h2>
-          </div>
+  <hr class="divider" />
 
-          <h3 class="subsection-heading" style="margin-top: 0.75rem;">
-            Open-Loop Trajectory Transfer
-            <span class="subsection-tag">Open-loop</span>
-          </h3>
-          <p>
-            To demonstrate that the learned latent action transfers across embodiments, we infer the
-            latent action sequence from a Panda video, decode it through the UR5e action head, and
-            replay the resulting delta joint commands on the UR5e robot. As shown in the videos below,
-            the shared latent action model produces a UR5e trajectory that tracks the original Panda
-            demonstration, indicating that the latent captures action content decodable across
-            embodiments.
-          </p>
+  <!-- ===================== SIMULATED BENCHMARK RESULTS ===================== -->
+  <section class="section" id="benchmarks" aria-labelledby="benchmark-results-heading">
+    <div class="container">
+      <h2 class="hero-subtitle" id="benchmark-results-heading">Simulated Benchmark Results</h2>
+      <div class="content is-size-5 block">
+        <p>
+          We evaluate <strong class="dola-name">DOLA</strong> across four simulated environments: Push-T, MimicGen
+          Stack, VizDoom, and LIBERO 90/10. For the first three environments, we train latent action models on
+          demonstration videos using only 5% of the ground-truth action labels for grounding. On LIBERO 90/10, we train
+          on 90 action-labeled tasks and evaluate generalization to 10 unseen tasks.
+        </p>
+        <p>
+          We then freeze the trained models and evaluate the quality of their latent action representations through two
+          complementary metrics: <strong>linear probing</strong>, which measures how accurately ground-truth actions can
+          be recovered from latent actions (lower MSE is better), and <strong>latent policy learning</strong>, where we
+          train a VQ-BeT policy to predict latent actions inferred from demonstration videos and evaluate its downstream
+          task performance (higher score is better).
+        </p>
+      </div>
 
-          <div class="sixrow mb-4">
-            <div class="sixrow-item">
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/success_001.mp4" type="video/mp4" />
-                <source src="https://dola-anon.github.io/static/videos/cross_embodiment/success_001.mp4"
-                  type="video/mp4" />
-              </video>
-              <span class="sixrow-label success">Success</span>
-            </div>
-            <div class="sixrow-item">
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/success_002.mp4" type="video/mp4" />
-                <source src="https://dola-anon.github.io/static/videos/cross_embodiment/success_002.mp4"
-                  type="video/mp4" />
-              </video>
-              <span class="sixrow-label success">Success</span>
-            </div>
-            <div class="sixrow-item">
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/success_003.mp4" type="video/mp4" />
-                <source src="https://dola-anon.github.io/static/videos/cross_embodiment/success_003.mp4"
-                  type="video/mp4" />
-              </video>
-              <span class="sixrow-label success">Success</span>
-            </div>
-            <div class="sixrow-item">
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/failure_001.mp4" type="video/mp4" />
-                <source src="https://dola-anon.github.io/static/videos/cross_embodiment/failure_001.mp4"
-                  type="video/mp4" />
-              </video>
-              <span class="sixrow-label failure">Failure</span>
-            </div>
-            <div class="sixrow-item">
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/failure_002.mp4" type="video/mp4" />
-                <source src="https://dola-anon.github.io/static/videos/cross_embodiment/failure_002.mp4"
-                  type="video/mp4" />
-              </video>
-              <span class="sixrow-label failure">Failure</span>
-            </div>
-            <div class="sixrow-item">
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/failure_003.mp4" type="video/mp4" />
-                <source src="https://dola-anon.github.io/static/videos/cross_embodiment/failure_003.mp4"
-                  type="video/mp4" />
-              </video>
-              <span class="sixrow-label failure">Failure</span>
-            </div>
-          </div>
-
-          <h3 class="subsection-heading">
-            Cross-Embodiment Co-Training
-            <span class="subsection-tag">Closed-loop</span>
-          </h3>
-          <p>
-            Beyond open-loop transfer, we test whether demonstrations from another robot help the target robot learn
-            a closed-loop policy on a new task from unlabeled videos. We use two MimicGen tasks, Square and Stack, and
-            two robots, UR5e and Franka Panda. The target robot, UR5e, has action-labeled Square demonstrations and
-            unlabeled Stack videos, while the source robot, Panda, has action labels for both tasks. We compare a LAM
-            trained on UR5e data alone (UR5e only) with one co-trained on both robots (UR5e + Panda). For each LAM, we
-            train a latent policy on the UR5e Stack videos and decode its predictions using a linear head fit on UR5e
-            Square demonstrations, evaluating on Stack over 100 closed-loop rollouts without any UR5e Stack action
-            labels. Panda demonstrations improve transfer from Square to Stack on the UR5e, raising success from 50%
-            to 72% for <span class="dola-name">DOLA</span>, while DreamDojo improves from 31% to 64% under the same
-            co-training setup.
-          </p>
-          <figure class="results-figure">
-            <div class="results-table-scroll" role="region" aria-label="Table 5: Cross-embodiment closed-loop success on UR5e Stack" tabindex="0">
-              <table class="results-table results-table-narrow" aria-describedby="table-5-caption">
+      <!-- Tables 1 & 2 side-by-side -->
+      <div class="results-two-col">
+        <!-- Table 1 -->
+        <div class="results-two-col-item">
+          <h3 class="subsection-title has-text-centered">Linear Probe Results</h3>
+          <figure class="results-card">
+            <div class="results-table-scroll" role="region" aria-label="Table 1: Held-out linear probe results" tabindex="0">
+              <table class="results-table" aria-describedby="table-1-caption">
                 <thead>
                   <tr>
-                    <th scope="col" class="th-bottom">Method</th>
-                    <th scope="col">Single-embodiment <span class="metric-arrow">(↑)</span><span class="th-subtitle">UR5e only</span></th>
-                    <th scope="col">Co-training <span class="metric-arrow">(↑)</span><span class="th-subtitle">UR5e + Panda</span></th>
+                    <th scope="col">Method</th>
+                    <th scope="col">Push-T <span class="metric-arrow">(↓)</span></th>
+                    <th scope="col">LIBERO 90/10 <span class="metric-arrow">(↓)</span></th>
+                    <th scope="col">MimicGen Stack <span class="metric-arrow">(↓)</span></th>
+                    <th scope="col">VizDoom <span class="metric-arrow">(↓)</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="results-table-highlight">
-                    <th scope="row"><span class="dola-name">DOLA</span></th>
-                    <td><strong>0.50</strong></td>
-                    <td><strong>0.72</strong></td>
+                  <tr class="results-table-ref">
+                    <th scope="row">Mean baseline</th>
+                    <td>1.10</td>
+                    <td>0.91</td>
+                    <td>1.21</td>
+                    <td>0.99</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Linear LAM</th>
+                    <td>0.70 ± 0.10</td>
+                    <td>0.56 ± 0.04</td>
+                    <td>0.53 ± 0.01</td>
+                    <td>0.57 ± 0.01</td>
+                  </tr>
+                  <tr class="results-table-divider">
+                    <th scope="row">LAPA</th>
+                    <td>1.11 ± 0.01</td>
+                    <td>0.74 ± 0.12</td>
+                    <td>0.74 ± 0.05</td>
+                    <td>0.63 ± 0.03</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">AdaWorld</th>
+                    <td>0.35 ± 0.17</td>
+                    <td>0.14 ± 0.01</td>
+                    <td>0.67 ± 0.04</td>
+                    <td>0.62 ± 0.03</td>
                   </tr>
                   <tr>
                     <th scope="row">DreamDojo</th>
-                    <td>0.31</td>
-                    <td>0.64</td>
+                    <td>0.05 ± 0.01</td>
+                    <td>0.13 ± 0.01</td>
+                    <td>0.24 ± 0.01</td>
+                    <td>0.42 ± 0.01</td>
+                  </tr>
+                  <tr class="results-table-divider">
+                    <th scope="row">CoMo</th>
+                    <td>0.50</td>
+                    <td>0.49</td>
+                    <td>0.28</td>
+                    <td>0.38</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">DiLA</th>
+                    <td>0.04</td>
+                    <td>0.19</td>
+                    <td>0.22</td>
+                    <td><strong>0.31</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Moto</th>
+                    <td>0.65</td>
+                    <td>0.59</td>
+                    <td>0.60</td>
+                    <td>0.47</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">villa-X</th>
+                    <td>0.09</td>
+                    <td>0.18</td>
+                    <td>0.35</td>
+                    <td>0.44</td>
+                  </tr>
+                  <tr class="results-table-divider results-table-highlight">
+                    <th scope="row"><span class="dola-name">DOLA</span> (Ours)</th>
+                    <td><strong>0.01 ± 0.01</strong></td>
+                    <td><strong>0.10 ± 0.01</strong></td>
+                    <td><strong>0.17 ± 0.01</strong></td>
+                    <td>0.39 ± 0.01</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <figcaption class="caption" id="table-5-caption"><strong>Table 5.</strong> Closed-loop success rates on
-              UR5e Stack over 100 rollouts under single-embodiment training and cross-embodiment co-training. All setups
-              use a linear decoder fit on UR5e Square demonstrations, without UR5e Stack action labels.</figcaption>
+            <figcaption class="media-caption" id="table-1-caption">
+              <strong>Table 1.</strong> Linear probe MSE (↓) on held-out trajectories.
+            </figcaption>
           </figure>
+        </div>
 
-          <h3 class="subsection-heading">Latent Semantic Analysis</h3>
-          <p>
-            Panda and UR5e rollouts after decoding the same latent actions through their
-            respective action heads from a fixed initial pose. The shared latent directions,
-            recovered by canonical correlation against end-effector targets, drive both
-            embodiments along the expected axis.
-          </p>
-
-          <div class="skillgrid-panel">
-            <div class="skillgrid top">
-              <div></div>
-              <p class="skillgrid-skill pos">Backward</p>
-              <p class="skillgrid-skill neg">Forward</p>
-              <div></div>
-              <p class="skillgrid-skill pos">Left</p>
-              <p class="skillgrid-skill neg">Right</p>
-              <div></div>
-              <p class="skillgrid-skill pos">Down</p>
-              <p class="skillgrid-skill neg">Up</p>
-
-              <div class="skillgrid-robot">Panda</div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/01_dx_backward.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/01_dx_backward.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/02_dx_forward.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/02_dx_forward.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/03_dy_left.mp4" type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/03_dy_left.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/04_dy_right.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/04_dy_right.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/05_dz_down.mp4" type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/05_dz_down.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/06_dz_up.mp4" type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/06_dz_up.mp4"
-                  type="video/mp4" />
-              </video>
-
-              <div class="skillgrid-robot">UR5e</div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/01_dx_backward.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/01_dx_backward.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/02_dx_forward.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/02_dx_forward.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/03_dy_left.mp4" type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/03_dy_left.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/04_dy_right.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/04_dy_right.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/05_dz_down.mp4" type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/05_dz_down.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/06_dz_up.mp4" type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/06_dz_up.mp4"
-                  type="video/mp4" />
-              </video>
+        <!-- Table 2 -->
+        <div class="results-two-col-item">
+          <h3 class="subsection-title has-text-centered">Policy Rollout Results</h3>
+          <figure class="results-card">
+            <div class="results-table-scroll" role="region" aria-label="Table 2: Latent policy performance" tabindex="0">
+              <table class="results-table" aria-describedby="table-2-caption">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col">Push-T <span class="metric-arrow">(↑)</span></th>
+                    <th scope="col">LIBERO 90/10 <span class="metric-arrow">(↑)</span></th>
+                    <th scope="col">MimicGen Stack <span class="metric-arrow">(↑)</span></th>
+                    <th scope="col">VizDoom <span class="metric-arrow">(↑)</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="results-table-ref">
+                    <th scope="row">Oracle</th>
+                    <td>0.64 ± 0.01</td>
+                    <td>0.90 ± 0.01</td>
+                    <td>0.92 ± 0.02</td>
+                    <td>1.00 ± 0.01</td>
+                  </tr>
+                  <tr class="results-table-divider">
+                    <th scope="row">Linear LAM</th>
+                    <td>0.09 ± 0.01</td>
+                    <td>0.26 ± 0.06</td>
+                    <td>0.22 ± 0.02</td>
+                    <td>0.99 ± 0.01</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">LAPA</th>
+                    <td>0.07 ± 0.01</td>
+                    <td>0.04 ± 0.04</td>
+                    <td>0.09 ± 0.01</td>
+                    <td>0.88 ± 0.09</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">AdaWorld</th>
+                    <td>0.17 ± 0.06</td>
+                    <td>0.62 ± 0.05</td>
+                    <td>0.02 ± 0.01</td>
+                    <td>0.41 ± 0.10</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">DreamDojo</th>
+                    <td><strong>0.57 ± 0.02</strong></td>
+                    <td>0.71 ± 0.01</td>
+                    <td>0.82 ± 0.04</td>
+                    <td>0.96 ± 0.01</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">CoMo</th>
+                    <td>0.17</td>
+                    <td>0.23</td>
+                    <td>0.74</td>
+                    <td><strong>1.00</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">DiLA</th>
+                    <td>0.45</td>
+                    <td>0.61</td>
+                    <td>0.75</td>
+                    <td>0.96</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Moto</th>
+                    <td>0.11</td>
+                    <td>0.22</td>
+                    <td>0.07</td>
+                    <td>0.99</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">villa-X</th>
+                    <td>0.51</td>
+                    <td>0.70</td>
+                    <td>0.55</td>
+                    <td>0.98</td>
+                  </tr>
+                  <tr class="results-table-divider results-table-highlight">
+                    <th scope="row"><span class="dola-name">DOLA</span> (Ours)</th>
+                    <td><strong>0.56 ± 0.02</strong></td>
+                    <td><strong>0.84 ± 0.01</strong></td>
+                    <td><strong>0.90 ± 0.01</strong></td>
+                    <td>0.98 ± 0.02</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
+            <figcaption class="media-caption" id="table-2-caption">
+              <strong>Table 2.</strong> Latent policy performance (↑) across environments with DynaMo features.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            <div class="skillgrid bottom">
-              <div></div>
-              <div></div>
-              <p class="skillgrid-skill pos">Rotate CCW</p>
-              <p class="skillgrid-skill neg">Rotate CW</p>
-              <div></div>
-              <p class="skillgrid-skill pos">Gripper Open</p>
-              <p class="skillgrid-skill neg">Gripper Close</p>
-              <div></div>
+  <hr class="divider" />
 
-              <div class="skillgrid-robot">Panda</div>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/07_drz_rotate_ccw.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/07_drz_rotate_ccw.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/08_drz_rotate_cw.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/08_drz_rotate_cw.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/09_gripper_open.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/09_gripper_open.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/10_gripper_close.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/10_gripper_close.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
+  <!-- ===================== REAL-WORLD ROBOT ROLLOUTS ===================== -->
+  <section class="section" id="real-robot" aria-labelledby="real-world-heading">
+    <div class="container">
 
-              <div class="skillgrid-robot">UR5e</div>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/07_drz_rotate_ccw.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/07_drz_rotate_ccw.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/08_drz_rotate_cw.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/08_drz_rotate_cw.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/09_gripper_open.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/09_gripper_open.mp4"
-                  type="video/mp4" />
-              </video>
-              <video muted autoplay loop playsinline>
-                <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/10_gripper_close.mp4"
-                  type="video/mp4" />
-                <source
-                  src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/10_gripper_close.mp4"
-                  type="video/mp4" />
-              </video>
-              <div></div>
+      <!-- Section Header -->
+      <div class="rw-header">
+        <h2 class="hero-subtitle mb-2" id="real-world-heading">Real-World Robot Rollouts</h2>
+        <p class="rw-question">
+          Can we solve unseen manipulation tasks using only task-agnostic robot data and a video generator?
+        </p>
+      </div>
+
+      <hr class="rw-rule" />
+
+      <!-- STEP 1 (left) & STEP 2 (right) in one row -->
+      <div class="rw-steps-row">
+        <!-- STEP 1 · TRAINING -->
+        <div class="rw-step-card">
+          <p class="step-eyebrow">Step 1 &nbsp;·&nbsp; Training</p>
+          <h3 class="step-title">Learn from random motions</h3>
+          <p class="prose-text mb-0">
+            Train <strong class="dola-name">DOLA</strong> once on 15 hours of task-agnostic calibration data in an
+            empty workspace with background augmentation—without target objects or task demonstrations.
+          </p>
+          <figure class="calibration-preview rw-step-media">
+            <video controls muted autoplay loop playsinline style="width: 100%;">
+              <source src="./static/videos/calibration-franka.mp4" type="video/mp4" />
+              <source src="https://dola-anon.github.io/static/videos/calibration-franka.mp4" type="video/mp4" />
+            </video>
+            <figcaption class="media-caption">Task-agnostic random end-effector motions</figcaption>
+          </figure>
+        </div>
+
+        <!-- STEP 2 · PLANNING -->
+        <div class="rw-step-card">
+          <p class="step-eyebrow">Step 2 &nbsp;·&nbsp; Planning</p>
+          <h3 class="step-title">Generate a video plan</h3>
+          <p class="prose-text mb-0">
+            Given an initial scene image and a language instruction, an off-the-shelf video generator produces a visual
+            motion plan.
+          </p>
+          <div class="rw-step-media">
+            <div class="planning-diagram">
+              <img src="./static/images/video_plan_diagram.jpg" loading="lazy" decoding="async"
+                alt="Pipeline diagram: initial scene image and language prompt 'Stack the cups' pass into an off-the-shelf video generator to produce a generated video plan (Grasp, Lift, Stack)" />
+            </div>
+            <p class="media-caption">Initial image + prompt → generated video plan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 · ZERO-SHOT MANIPULATION -->
+      <div class="has-text-centered mt-6 mb-4">
+        <p class="step-eyebrow">Step 3 &nbsp;·&nbsp; Open-Loop Execution</p>
+        <h3 class="step-title">Zero-Shot Manipulation</h3>
+        <p class="prose-text mb-0" style="color: var(--ink-muted);">
+          One model. Multiple unseen tasks. No fine-tuning.
+        </p>
+        <p class="quant-line">
+          <strong>84% success</strong> on zero-shot pushing across five objects (21/25 trials).
+        </p>
+      </div>
+
+      <div class="block mt-4">
+        <div class="columns is-centered is-multiline sim-card-row">
+          <div class="column is-6 sim-card-column">
+            <div class="box sim-card-box">
+              <h4 class="title is-5 has-text-centered mb-3" style="color: var(--accent-dark);">Cup Stacking</h4>
+              <div class="columns is-mobile is-gapless sim-video-pair">
+                <div class="column is-6 has-text-centered">
+                  <video controls muted autoplay loop playsinline>
+                    <source src="./static/videos/cup_stacking_gen.mp4" type="video/mp4" />
+                    <source src="https://dola-anon.github.io/static/videos/cup_stacking_gen.mp4" type="video/mp4" />
+                  </video>
+                  <p class="video-pair-caption">Video plan</p>
+                </div>
+                <div class="column is-6 has-text-centered">
+                  <video controls muted autoplay loop playsinline>
+                    <source src="./static/videos/cup_stacking_real.mp4" type="video/mp4" />
+                    <source src="https://dola-anon.github.io/static/videos/cup_stacking_real.mp4" type="video/mp4" />
+                  </video>
+                  <p class="video-pair-caption execution">Real execution</p>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
-      </div>
-    </div><!-- /body-content -->
-  </main>
 
-  <footer class="site-footer">
-    <p><span class="dola-name">DOLA</span>: Latent Action Representation Learning from Delta Observations &nbsp;·&nbsp; ICLR 2027 Submission</p>
+          <div class="column is-6 sim-card-column">
+            <div class="box sim-card-box">
+              <h4 class="title is-5 has-text-centered mb-3" style="color: var(--accent-dark);">Ball Kicking</h4>
+              <div class="columns is-mobile is-gapless sim-video-pair">
+                <div class="column is-6 has-text-centered">
+                  <video controls muted autoplay loop playsinline>
+                    <source src="./static/videos/ball_kicking_gen.mp4" type="video/mp4" />
+                    <source src="https://dola-anon.github.io/static/videos/ball_kicking_gen.mp4" type="video/mp4" />
+                  </video>
+                  <p class="video-pair-caption">Video plan</p>
+                </div>
+                <div class="column is-6 has-text-centered">
+                  <video controls muted autoplay loop playsinline>
+                    <source src="./static/videos/ball_kicking_real.mp4" type="video/mp4" />
+                    <source src="https://dola-anon.github.io/static/videos/ball_kicking_real.mp4" type="video/mp4" />
+                  </video>
+                  <p class="video-pair-caption execution">Real execution</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- ===================== CROSS-EMBODIMENT TRANSFER ===================== -->
+  <section class="section" id="cross-embodiment" aria-labelledby="cross-embodiment-heading">
+    <div class="container">
+      <h2 class="hero-subtitle" id="cross-embodiment-heading">Cross-Embodiment Transfer</h2>
+      <div class="content is-size-5 block">
+        <p>
+          Can latent actions capture shared motion across different robot embodiments? We train a single
+          <strong class="dola-name">DOLA</strong> model on unpaired demonstrations from a 7-DoF Franka Panda and a 6-DoF
+          UR5e, using a shared latent action space and embodiment-specific linear action heads.
+        </p>
+      </div>
+
+      <!-- 1. Open-Loop Trajectory Transfer -->
+      <h3 class="subsection-title has-text-centered" style="margin-top: 1.5rem;">Open-Loop Trajectory Transfer</h3>
+      <p class="prose-text mb-2">
+        <strong>Can we transfer a demonstrated motion from one robot to another?</strong>
+      </p>
+      <p class="prose-text">
+        We extract latent actions from a Panda demonstration video and decode them using the UR5e action head. The UR5e
+        follows the demonstrated motion, showing that <span class="dola-name">DOLA</span> captures shared action
+        structure across embodiments.
+      </p>
+
+      <div class="sixrow">
+        <div class="sixrow-item">
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/success_001.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/success_001.mp4" type="video/mp4" />
+          </video>
+          <span class="sixrow-label success">Success</span>
+        </div>
+        <div class="sixrow-item">
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/success_002.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/success_002.mp4" type="video/mp4" />
+          </video>
+          <span class="sixrow-label success">Success</span>
+        </div>
+        <div class="sixrow-item">
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/success_003.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/success_003.mp4" type="video/mp4" />
+          </video>
+          <span class="sixrow-label success">Success</span>
+        </div>
+        <div class="sixrow-item">
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/failure_001.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/failure_001.mp4" type="video/mp4" />
+          </video>
+          <span class="sixrow-label failure">Failure</span>
+        </div>
+        <div class="sixrow-item">
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/failure_002.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/failure_002.mp4" type="video/mp4" />
+          </video>
+          <span class="sixrow-label failure">Failure</span>
+        </div>
+        <div class="sixrow-item">
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/failure_003.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/failure_003.mp4" type="video/mp4" />
+          </video>
+          <span class="sixrow-label failure">Failure</span>
+        </div>
+      </div>
+
+      <!-- 2. Shared Action Semantics -->
+      <h3 class="subsection-title has-text-centered">Shared Action Semantics</h3>
+      <p class="prose-text mb-2">
+        <strong>Do latent actions encode the same physical motions across embodiments?</strong>
+      </p>
+      <p class="prose-text">
+        Despite being grounded in embodiment-specific joint commands, <span class="dola-name">DOLA</span> learns shared
+        latent directions corresponding to physically meaningful end-effector motions. Decoding the same latent action
+        on both robots produces similar physical movements.
+      </p>
+
+      <div class="skillgrid-panel">
+        <div class="skillgrid top">
+          <div></div>
+          <p class="skillgrid-skill pos">Backward</p>
+          <p class="skillgrid-skill neg">Forward</p>
+          <div></div>
+          <p class="skillgrid-skill pos">Left</p>
+          <p class="skillgrid-skill neg">Right</p>
+          <div></div>
+          <p class="skillgrid-skill pos">Down</p>
+          <p class="skillgrid-skill neg">Up</p>
+
+          <div class="skillgrid-robot">Panda</div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/01_dx_backward.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/01_dx_backward.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/02_dx_forward.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/02_dx_forward.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/03_dy_left.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/03_dy_left.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/04_dy_right.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/04_dy_right.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/05_dz_down.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/05_dz_down.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/06_dz_up.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/06_dz_up.mp4" type="video/mp4" />
+          </video>
+
+          <div class="skillgrid-robot">UR5e</div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/01_dx_backward.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/01_dx_backward.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/02_dx_forward.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/02_dx_forward.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/03_dy_left.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/03_dy_left.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/04_dy_right.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/04_dy_right.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/05_dz_down.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/05_dz_down.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/06_dz_up.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/06_dz_up.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <div class="skillgrid bottom">
+          <div></div>
+          <div></div>
+          <p class="skillgrid-skill pos">Rotate CCW</p>
+          <p class="skillgrid-skill neg">Rotate CW</p>
+          <div></div>
+          <p class="skillgrid-skill pos">Gripper Open</p>
+          <p class="skillgrid-skill neg">Gripper Close</p>
+          <div></div>
+
+          <div class="skillgrid-robot">Panda</div>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/07_drz_rotate_ccw.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/07_drz_rotate_ccw.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/08_drz_rotate_cw.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/08_drz_rotate_cw.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/09_gripper_open.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/09_gripper_open.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/panda/10_gripper_close.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/panda/10_gripper_close.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+
+          <div class="skillgrid-robot">UR5e</div>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/07_drz_rotate_ccw.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/07_drz_rotate_ccw.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/08_drz_rotate_cw.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/08_drz_rotate_cw.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/09_gripper_open.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/09_gripper_open.mp4" type="video/mp4" />
+          </video>
+          <video muted autoplay loop playsinline>
+            <source src="./static/videos/cross_embodiment/cca_skill_videos/ur5e/10_gripper_close.mp4" type="video/mp4" />
+            <source src="https://dola-anon.github.io/static/videos/cross_embodiment/cca_skill_videos/ur5e/10_gripper_close.mp4" type="video/mp4" />
+          </video>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- 3. Closed-loop co-training (editorial text + stat left, clean chart right) -->
+      <div class="columns is-vcentered is-variable is-6 cotrain-row">
+        <div class="column is-5">
+          <h3 class="cotrain-title">Cross-Embodiment Co-Training</h3>
+          <p class="cotrain-copy">
+            <strong>Can demonstrations from another robot improve policy learning on a new task?</strong>
+          </p>
+          <p class="cotrain-copy">
+            Adding Panda demonstrations improves UR5e Stack success from <strong>50% to 72%</strong>, without any UR5e
+            Stack action labels.
+          </p>
+          <div class="cotrain-delta" aria-label="Success rate improves from 50 percent to 72 percent">
+            <span class="cotrain-from">50%</span>
+            <span class="cotrain-arrow" aria-hidden="true">→</span>
+            <span class="cotrain-to">72%</span>
+          </div>
+          <p class="cotrain-note">Stack success without UR5e Stack action labels.</p>
+        </div>
+
+        <div class="column is-7">
+          <figure class="cotrain-chart-wrap">
+            <svg viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg" role="img"
+              aria-labelledby="cotrain-chart-title cotrain-chart-caption">
+              <title id="cotrain-chart-title">Cross-Embodiment Co-Training closed-loop success rates on UR5e Stack</title>
+
+              <!-- Legend -->
+              <g font-family="Roboto Slab, Georgia, serif" font-size="14" fill="#64748b">
+                <circle cx="232" cy="18" r="5.5" fill="#bcb6c9" />
+                <text x="245" y="23">DreamDojo</text>
+                <circle cx="354" cy="18" r="5.5" fill="#57068C" />
+                <text x="367" y="23" font-weight="600" fill="#57068C">DOLA</text>
+              </g>
+
+              <!-- Horizontal dashed gridlines & Y-axis labels -->
+              <g font-family="Roboto Slab, Georgia, serif" font-size="14" fill="#5b677d" text-anchor="end">
+                <text x="72" y="68">100%</text>
+                <line x1="86" y1="63" x2="588" y2="63" stroke="#dcd6ce" stroke-width="1.25" stroke-dasharray="5 5" />
+
+                <text x="72" y="123">75%</text>
+                <line x1="86" y1="118" x2="588" y2="118" stroke="#dcd6ce" stroke-width="1.25" stroke-dasharray="5 5" />
+
+                <text x="72" y="178">50%</text>
+                <line x1="86" y1="173" x2="588" y2="173" stroke="#dcd6ce" stroke-width="1.25" stroke-dasharray="5 5" />
+
+                <text x="72" y="233">25%</text>
+                <line x1="86" y1="228" x2="588" y2="228" stroke="#dcd6ce" stroke-width="1.25" stroke-dasharray="5 5" />
+
+                <text x="72" y="288">0%</text>
+                <line x1="86" y1="283" x2="588" y2="283" stroke="#d5cfc7" stroke-width="1.25" />
+              </g>
+
+              <!-- Group 1: UR5e only -->
+              <g>
+                <!-- DreamDojo: 31% (68.2px) -->
+                <rect x="136" y="214.8" width="66" height="68.2" rx="6" fill="#bcb6c9" />
+                <text x="169" y="203" text-anchor="middle" font-family="Roboto Slab, Georgia, serif" font-size="17"
+                  font-weight="700" fill="#5b677d">31%</text>
+
+                <!-- DOLA: 50% (110px) -->
+                <rect x="218" y="173" width="66" height="110" rx="6" fill="#57068C" />
+                <text x="251" y="161" text-anchor="middle" font-family="Roboto Slab, Georgia, serif" font-size="17"
+                  font-weight="700" fill="#57068C">50%</text>
+
+                <text x="210" y="316" text-anchor="middle" font-family="Roboto Slab, Georgia, serif" font-size="16"
+                  font-weight="700" fill="#334155">UR5e only</text>
+              </g>
+
+              <!-- Group 2: UR5e + Panda -->
+              <g>
+                <!-- DreamDojo: 64% (140.8px) -->
+                <rect x="380" y="142.2" width="66" height="140.8" rx="6" fill="#bcb6c9" />
+                <text x="413" y="130" text-anchor="middle" font-family="Roboto Slab, Georgia, serif" font-size="17"
+                  font-weight="700" fill="#5b677d">64%</text>
+
+                <!-- DOLA: 72% (158.4px) -->
+                <rect x="462" y="124.6" width="66" height="158.4" rx="6" fill="#57068C" />
+                <text x="495" y="113" text-anchor="middle" font-family="Roboto Slab, Georgia, serif" font-size="17"
+                  font-weight="700" fill="#57068C">72%</text>
+
+                <text x="454" y="316" text-anchor="middle" font-family="Roboto Slab, Georgia, serif" font-size="16"
+                  font-weight="700" fill="#334155">UR5e + Panda</text>
+              </g>
+            </svg>
+            <figcaption class="media-caption mt-2" id="cotrain-chart-caption">
+              <em>Success rate on UR5e Stack over 100 closed-loop rollouts, using a linear action decoder fitted on
+                UR5e Square demonstrations.</em>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer">
+    <div class="content has-text-centered is-size-7" style="color: var(--ink-muted);">
+      <p><span class="dola-name">DOLA</span>: Latent Action Representation Learning from Delta Observations</p>
+    </div>
   </footer>
 
-  <!-- Keep each Panda/UR5e skill pair in sync: the shorter clip holds its
-       last frame until its partner ends, then both restart together. -->
+  <!-- ===================== SCRIPTS ===================== -->
   <script>
+    // ---- Keep each Panda/UR5e skill pair in sync ----
     (function () {
       const vids = Array.from(document.querySelectorAll('.skillgrid video'));
       const pairs = {};
@@ -920,13 +808,40 @@
           pair.forEach(v => { v.currentTime = 0; v.play().catch(() => { }); });
         };
         pair.forEach(v => {
-          v.loop = false; // disable native loop; we drive the loop manually
+          v.loop = false;
           v.addEventListener('ended', () => {
             ended.add(v);
             if (ended.size === pair.length) restart();
           });
         });
       });
+    })();
+
+    // ---- Bulma navbar burger toggle (from Patch Policy) ----
+    document.addEventListener('DOMContentLoaded', () => {
+      const burger = document.querySelector('.navbar-burger');
+      const menu = document.getElementById('navMenu');
+      if (burger && menu) {
+        burger.addEventListener('click', () => {
+          burger.classList.toggle('is-active');
+          menu.classList.toggle('is-active');
+        });
+      }
+    });
+
+    // ---- Vertical nav active-dot tracking (from Patch Policy) ----
+    (function () {
+      const navDots = document.querySelectorAll('.nav-dot');
+      const sections = Array.from(navDots).map(dot => document.getElementById(dot.dataset.target));
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            navDots.forEach(dot => dot.classList.toggle('active', dot.dataset.target === id));
+          }
+        });
+      }, { root: null, rootMargin: '-20% 0px -80% 0px', threshold: 0 });
+      sections.forEach(section => { if (section) observer.observe(section); });
     })();
   </script>
 
