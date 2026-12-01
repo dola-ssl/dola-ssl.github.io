@@ -141,8 +141,7 @@ a.navbar-item:hover {
   white-space: nowrap;
 }
 
-.nav-dot:hover .nav-label,
-.nav-dot.active .nav-label {
+.nav-dot:hover .nav-label {
   opacity: 1;
   left: 24px;
 }
@@ -197,8 +196,9 @@ a.navbar-item:hover {
 
 .subsection-title {
   color: var(--accent-dark);
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
 }
@@ -996,15 +996,15 @@ a.navbar-item:hover {
 }
 
 .cotrain-title {
-  font-size: 2rem;
+  font-size: 1.55rem;
   font-weight: 700;
   color: var(--accent-dark);
-  line-height: 1.2;
-  margin-bottom: 1rem;
+  line-height: 1.25;
+  margin-bottom: 0.85rem;
 }
 
 .cotrain-copy {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   line-height: 1.65;
   color: var(--ink-body);
   margin-bottom: 0.85rem;
@@ -1045,7 +1045,8 @@ a.navbar-item:hover {
 
 .cotrain-chart-wrap {
   width: 100%;
-  margin: 0;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
 .cotrain-chart-wrap svg {
